@@ -117,25 +117,29 @@ onBeforeUnmount(() => observer?.disconnect());
               ><AppIcon name="chevron" :size="17"
             /></span>
           </button>
-          <div
-            v-show="isOpen(group.originalIndex)"
-            :id="`category-${group.originalIndex}`"
-            class="category__diseases"
-          >
-            <a
-              v-for="disease in group.diseases"
-              :key="disease.id"
-              class="disease-link"
-              :href="`/${disease.slug}`"
+          <Transition name="category-expand">
+            <div
+              v-if="isOpen(group.originalIndex)"
+              :id="`category-${group.originalIndex}`"
+              class="category__diseases"
             >
-              <span>{{ disease.name }}</span
-              ><AppIcon
-                name="chevron"
-                :size="16"
-                style="transform: rotate(-90deg)"
-              />
-            </a>
-          </div>
+              <div class="category__diseases-inner">
+                <a
+                  v-for="disease in group.diseases"
+                  :key="disease.id"
+                  class="disease-link"
+                  :href="`/${disease.slug}`"
+                >
+                  <span>{{ disease.name }}</span
+                  ><AppIcon
+                    name="chevron"
+                    :size="16"
+                    style="transform: rotate(-90deg)"
+                  />
+                </a>
+              </div>
+            </div>
+          </Transition>
         </section>
       </div>
       <div v-else class="empty">

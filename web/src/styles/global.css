@@ -274,8 +274,30 @@ button:disabled {
   transform: rotate(180deg);
 }
 .category__diseases {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.category__diseases-inner {
+  min-height: 0;
+  overflow: hidden;
   border-top: 1px solid var(--line);
   padding: 5px 0;
+}
+.category-expand-enter-active,
+.category-expand-leave-active {
+  transition: grid-template-rows 0.25s ease;
+}
+.category-expand-enter-active .category__diseases-inner,
+.category-expand-leave-active .category__diseases-inner {
+  transition: opacity 0.2s ease;
+}
+.category-expand-enter-from,
+.category-expand-leave-to {
+  grid-template-rows: 0fr;
+}
+.category-expand-enter-from .category__diseases-inner,
+.category-expand-leave-to .category__diseases-inner {
+  opacity: 0;
 }
 .disease-link {
   display: flex;
@@ -289,6 +311,7 @@ button:disabled {
   color: var(--ink);
   font-size: 14px;
   min-height: 47px;
+  text-decoration: none;
 }
 .disease-link span {
   flex: 1;
