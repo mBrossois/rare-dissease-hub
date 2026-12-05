@@ -1,16 +1,35 @@
-<header class="hero">
-  <div class="hero__inner">
-    <div class="brand">
-      <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-      <span>Rare Disease Hub</span>
+---
+import type { HeaderContent } from '../lib/homepage';
+
+interface Props {
+  header?: HeaderContent;
+}
+
+const { header } = Astro.props;
+---
+
+{header && (
+  <header class="hero">
+    <div class="hero__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>Rare Disease Hub</span>
+      </div>
+      <div class="hero__content">
+        <p class="eyebrow">{header.subtitle}</p>
+        <h1>
+          {header.titleItems.map((item, index) => (
+            <>
+              {index > 0 && <span> &amp; </span>}
+              {item.title}
+            </>
+          ))}
+        </h1>
+        {header.description && <p class="hero__description">{header.description}</p>}
+        <p class="hero__author"><span>{header.author.start}</span> {header.author.end}</p>
+      </div>
     </div>
-    <div class="hero__content">
-      <p class="eyebrow">Clinical resource hub</p>
-      <h1>Autoimmune <span>&amp;</span><br />rare diseases</h1>
-      <p class="hero__description">Recommendations, presentations and trusted resources, brought together to support clinical practice.</p>
-      <p class="hero__author"><span>Curated by</span> Dr. de Neut Brossois</p>
-    </div>
-  </div>
-  <div class="hero__orb hero__orb--one" aria-hidden="true"></div>
-  <div class="hero__orb hero__orb--two" aria-hidden="true"></div>
-</header>
+    <div class="hero__orb hero__orb--one" aria-hidden="true"></div>
+    <div class="hero__orb hero__orb--two" aria-hidden="true"></div>
+  </header>
+)}

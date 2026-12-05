@@ -2,9 +2,12 @@
 import DiseaseDirectory from '../components/DiseaseDirectory.vue';
 import HubHeader from '../components/HubHeader.astro';
 import HubLayout from '../layouts/HubLayout.astro';
+import { getHomepage } from '../lib/homepage';
+
+const homepage = await getHomepage();
 ---
 
-<HubLayout>
-  <HubHeader />
+<HubLayout title={homepage.meta?.title ?? undefined} description={homepage.meta?.description ?? undefined}>
+  <HubHeader header={homepage.header} />
   <DiseaseDirectory client:load />
 </HubLayout>
