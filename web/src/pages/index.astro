@@ -1,0 +1,10 @@
+---
+import DiseaseDirectory from '../components/DiseaseDirectory.vue';
+import HubHeader from '../components/HubHeader.astro';
+import HubLayout from '../layouts/HubLayout.astro';
+---
+
+<HubLayout>
+  <HubHeader />
+  <DiseaseDirectory client:load />
+</HubLayout>

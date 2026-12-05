@@ -1,0 +1,31 @@
+---
+import PresentationViewer from '../../components/PresentationViewer.vue';
+import HubLayout from '../../layouts/HubLayout.astro';
+import { diseaseGroups, type Disease } from '../../data/diseases';
+
+export function getStaticPaths() {
+  return diseaseGroups.flatMap((group) =>
+    group.diseases.map((disease) => ({
+      params: { id: disease.slug },
+      props: { disease },
+    })),
+  );
+}
+
+interface Props {
+  disease: Disease;
+}
+
+const { disease } = Astro.props;
+const presentation = Astro.url.searchParams.get('type') === 'case'
+  ? `Case discussion – ${disease.name}`
+  : `Overview of ${disease.name}`;
+---
+
+<HubLayout title={`${presentation} | Rare Disease Hub`}>
+  <PresentationViewer
+    client:load
+    title={presentation}
+    closeHref={`/${disease.slug}`}
+  />
+</HubLayout>

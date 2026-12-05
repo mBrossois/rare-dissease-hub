@@ -1,0 +1,69 @@
+---
+import AppIcon from './AppIcon.vue';
+import { slides, type Disease } from '../data/diseases';
+
+interface Props {
+  disease: Disease;
+}
+
+const { disease } = Astro.props;
+const presentations = [
+  { title: `Overview of ${disease.name}`, type: 'overview' },
+  { title: `Case discussion – ${disease.name}`, type: 'case' },
+];
+const resources = ['Reference centre', 'Patient association', 'Latest guidelines'];
+---
+
+<main class="detail-main">
+  <section class="resource-section" aria-labelledby="recommendations-title">
+    <h2 id="recommendations-title" class="resource-section__heading">Recommendations</h2>
+    <div class="resource-card recommendation-card">
+      <div class="document">
+        <div class="document__icon"><AppIcon name="file" size={25} /></div>
+        <div class="document__title">
+          <strong>Recommendations – {disease.name}</strong>
+          <small>Updated [date] · PDF · [file size]</small>
+        </div>
+      </div>
+      <a class="button button--primary" href="#">
+        <AppIcon name="download" size={17} /> Download PDF
+      </a>
+    </div>
+  </section>
+  <section class="resource-section" aria-labelledby="presentations-title">
+    <h2 id="presentations-title" class="resource-section__heading">Presentations</h2>
+    <div class="presentation-grid">
+      {presentations.map((presentation) => (
+        <div class="resource-card presentation-card">
+          <div class="document__title">
+            <strong>{presentation.title}</strong>
+            <small>[Event / congress] · [date] · {slides.length} slides</small>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap">
+            <a
+              class="button button--primary"
+              href={`/${disease.slug}/presentation?type=${presentation.type}`}
+            >
+              Open &amp; present
+            </a>
+            <a class="button button--mint" href="#">Download</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+  <section class="resource-section" aria-labelledby="resources-title">
+    <h2 id="resources-title" class="resource-section__heading">Resources</h2>
+    <div class="resource-links">
+      {resources.map((resource) => (
+        <a class="resource-link" href="#">
+          <span>
+            <strong>{resource} – {disease.name}</strong>
+            <small>[Source name]</small>
+          </span>
+          <AppIcon name="external" size={18} />
+        </a>
+      ))}
+    </div>
+  </section>
+</main>

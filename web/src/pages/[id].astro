@@ -1,0 +1,32 @@
+---
+import DiseaseDetail from '../components/DiseaseDetail.astro';
+import HubHeader from '../components/HubHeader.astro';
+import AppIcon from '../components/AppIcon.vue';
+import HubLayout from '../layouts/HubLayout.astro';
+import { diseaseGroups, type Disease } from '../data/diseases';
+
+export function getStaticPaths() {
+  return diseaseGroups.flatMap((group) =>
+    group.diseases.map((disease) => ({
+      params: { id: disease.slug },
+      props: { disease },
+    })),
+  );
+}
+
+interface Props {
+  disease: Disease;
+}
+
+const { disease } = Astro.props;
+---
+
+<HubLayout title={`${disease.name} | Rare Disease Hub`}>
+  <HubHeader />
+  <div class="detail-back">
+    <a class="back-button" href="/">
+      <AppIcon name="arrow-left" size={18} /> All diseases
+    </a>
+  </div>
+  <DiseaseDetail disease={disease} />
+</HubLayout>
