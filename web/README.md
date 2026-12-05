@@ -10,14 +10,14 @@ A clinical resource hub for autoimmune and rare diseases, built with Astro and V
 
 ## Getting started
 
-Requires Node.js and [pnpm](https://pnpm.io/installation).
+Run the combined website and CMS from the repository root:
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-The development server is available at `http://localhost:4321`.
+The website is available at `http://localhost:3000` and Payload at `http://localhost:3000/admin`. Astro runs internally on port `4321` during development. See the root README for CMS environment and production requirements.
 
 ## Project structure
 

@@ -1,64 +1,54 @@
 # Rare Disease Hub
 
-A clinical resource hub for autoimmune and rare diseases. The public site will provide searchable disease information, recommendations, presentations, and trusted external resources.
+A clinical resource hub for autoimmune and rare diseases, with an Astro public website and a Payload CMS.
 
-## Repository structure
+## Running the application
 
-```text
-/
-├── web/        Astro frontend and Vue interactive components
-└── cms/        Planned Payload CMS application (not yet implemented)
-```
-
-## Architecture
-
-- **Frontend:** Astro, Vue, and TypeScript.
-- **Content management:** Payload CMS is planned as the source for diseases, categories, documents, presentations, and resources.
-- **Current content:** Disease data temporarily lives in `web/src/data/diseases.ts` until the CMS is connected.
-
-Payload does not exist in this repository yet. Do not assume its environment variables, database configuration, API routes, or content schema have been defined.
-
-## Getting started
-
-### Frontend
-
-Requires Node.js `>=22.23.4` and [pnpm](https://pnpm.io/installation).
+Requires Node.js `>=26.13.1` and pnpm.
 
 ```sh
-cd web
 pnpm install
+cp .env.example cms/.env
 pnpm dev
 ```
 
-The frontend is available at `http://localhost:4321`.
+Open `http://localhost:3000` for the website and `http://localhost:3000/admin` for the CMS. Development uses one public proxy; both applications support hot reloading internally.
+
+For production, including Hypernode:
 
 ```sh
-pnpm build       # Generate static output in web/dist
-pnpm preview     # Preview the production build
-pnpm astro check # Run Astro and TypeScript diagnostics
+pnpm install --frozen-lockfile
+pnpm start
 ```
 
-See `web/README.md` for frontend structure and development details.
+`pnpm start` builds both applications and starts a single Node.js server on `0.0.0.0:3000`. Hypernode should route the domain to this port. Set `PORT` if the platform assigns a different port. Use a process manager to keep the server running.
 
-### Planned CMS
+To build without starting, run `pnpm build`. Run `pnpm typecheck` for the CMS TypeScript check.
 
-The Payload application will live in `cms/` and expose content to the Astro frontend. Setup instructions, database requirements, environment variables, and migration commands will be documented when that application is introduced.
+## Environment and persistence
 
-## Content migration
+Set these variables in `cms/.env` or the hosting environment:
 
-When implementing Payload:
+- `PAYLOAD_SECRET`: a unique, long random secret.
+- `DATABASE_URL`: the SQLite URL, for example `file:./db/cms.db`. The path is relative to `cms/`.
+- `PORT`: optional public server port; defaults to `3000`.
 
-1. Define collections for disease categories, diseases, presentations, documents, and external resources.
-2. Preserve stable disease slugs so existing routes and links continue to work.
-3. Replace local data access in `web/src/data/diseases.ts` with a typed content API.
-4. Fetch CMS content during the Astro build and generate static disease routes from it.
-5. Add a revalidation or rebuild strategy so published CMS changes reach the static site.
-6. Document CMS setup and deployment, including database and media storage.
+The SQLite database in `cms/db/` and uploaded media in `cms/media/` must be stored on persistent storage and backed up. They are not included in source control. The CMS currently provides Users and Media collections. An email adapter is not configured.
 
-## Deployment
+## Architecture
 
-The current frontend builds to `web/dist/` and can be deployed to a static hosting provider. The future Payload application will require separate Node.js hosting, a supported database, persistent media storage, and a frontend rebuild or revalidation workflow.
+```text
+/
+├── web/           Astro website and Vue interactive components
+├── cms/           Payload CMS and Next.js routes under /admin
+├── server.mjs     Combined production server
+└── dev-proxy.mjs  Shared-origin development proxy
+```
+
+Disease content remains in `web/src/data/diseases.ts`; it is not yet managed by Payload. Existing public routes and slugs are preserved. Payload's REST API is available under `/admin/api`, with GraphQL at `/admin/api/graphql`.
+
+See `web/README.md` for frontend details and `cms/README.md` for CMS details.
 
 ## Contributing
 
-Read `AGENTS.md` and `web/AGENTS.md` before making changes. Validate frontend changes with a production build from `web/`.
+Read `AGENTS.md` and `web/AGENTS.md` before making changes. Run `pnpm build` after frontend or CMS changes.

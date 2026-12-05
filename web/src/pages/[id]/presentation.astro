@@ -3,6 +3,8 @@ import PresentationViewer from '../../components/PresentationViewer.vue';
 import HubLayout from '../../layouts/HubLayout.astro';
 import { diseaseGroups, type Disease } from '../../data/diseases';
 
+export const prerender = true;
+
 export function getStaticPaths() {
   return diseaseGroups.flatMap((group) =>
     group.diseases.map((disease) => ({

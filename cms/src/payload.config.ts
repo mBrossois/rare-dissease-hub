@@ -16,7 +16,14 @@ export default buildConfig({
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
+      importMapFile: path.resolve(dirname, 'app/admin/importMap.js'),
     },
+  },
+  routes: {
+    admin: '/admin',
+    api: '/admin/api',
+    graphQL: '/admin/api/graphql',
+    graphQLPlayground: '/admin/api/graphql-playground',
   },
   collections: [Users, Media],
   editor: lexicalEditor(),

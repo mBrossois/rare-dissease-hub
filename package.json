@@ -1,0 +1,23 @@
+{
+  "name": "rare-disease-hub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names web,cms,proxy \"pnpm --dir web dev --host 0.0.0.0 --port 4321\" \"pnpm --dir cms dev --hostname 0.0.0.0 --port 3001\" \"node dev-proxy.mjs\"",
+    "build": "pnpm --dir web build && pnpm --dir cms build",
+    "start": "pnpm build && NODE_ENV=production HOSTNAME=0.0.0.0 node server.mjs",
+    "lint": "pnpm --dir cms lint",
+    "typecheck": "pnpm --dir cms exec tsc --noEmit"
+  },
+  "dependencies": {
+    "sirv": "^3.0.2"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=26.13.1",
+    "pnpm": "^9 || ^10 || ^11"
+  }
+}

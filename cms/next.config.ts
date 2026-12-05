@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       {
-        pathname: '/api/media/file/**',
+        pathname: '/admin/api/media/file/**',
       },
     ],
   },
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
     return webpackConfig
   },
   turbopack: {
-    root: path.resolve(dirname),
+    root: path.resolve(dirname, '..'),
   },
 }
 

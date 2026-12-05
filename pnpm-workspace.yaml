@@ -1,0 +1,12 @@
+packages:
+  - web
+  - cms
+
+allowBuilds:
+  esbuild: true
+
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - unrs-resolver
+  - workerd
