@@ -4,6 +4,18 @@ node_modules/
 # Build output
 dist/
 .astro/
+.next/
+next-env.d.ts
+
+# Payload CMS local data and uploads
+*.db
+*.db-shm
+*.db-wal
+cms/media/
+
+# Test output
+playwright-report/
+test-results/
 
 # Logs
 npm-debug.log*
@@ -13,7 +25,8 @@ pnpm-debug.log*
 
 # Environment variables and secrets
 .env
-.env.production
+.env.*
+!.env.example
 
 # Editor settings
 .idea/
