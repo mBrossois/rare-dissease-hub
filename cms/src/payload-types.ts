@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     media: Media;
     header: Header;
+    'disease-categories': DiseaseCategory;
+    diseases: Disease;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +82,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
+    'disease-categories': DiseaseCategoriesSelect<false> | DiseaseCategoriesSelect<true>;
+    diseases: DiseasesSelect<false> | DiseasesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -91,9 +95,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     homepage: Homepage;
+    author: Author;
   };
   globalsSelect: {
     homepage: HomepageSelect<false> | HomepageSelect<true>;
+    author: AuthorSelect<false> | AuthorSelect<true>;
   };
   locale: null;
   widgets: {
@@ -184,15 +190,59 @@ export interface Header {
     title: string;
     id?: string | null;
   }[];
-  subtitle: string;
+  subtitle?: string | null;
   description?: string | null;
-  author: {
-    start: string;
-    end: string;
-  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "disease-categories".
+ */
+export interface DiseaseCategory {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  diseases?: (number | Disease)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "diseases".
+ */
+export interface Disease {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  header?: (number | null) | Header;
+  recommendations?: (number | null) | Media;
+  presentations?:
+    | {
+        title?: string | null;
+        file?: (number | null) | Media;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  resources?:
+    | {
+        title: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -229,6 +279,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'header';
         value: number | Header;
+      } | null)
+    | ({
+        relationTo: 'disease-categories';
+        value: number | DiseaseCategory;
+      } | null)
+    | ({
+        relationTo: 'diseases';
+        value: number | Disease;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -329,15 +387,49 @@ export interface HeaderSelect<T extends boolean = true> {
       };
   subtitle?: T;
   description?: T;
-  author?:
-    | T
-    | {
-        start?: T;
-        end?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "disease-categories_select".
+ */
+export interface DiseaseCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  diseases?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "diseases_select".
+ */
+export interface DiseasesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  header?: T;
+  recommendations?: T;
+  presentations?:
+    | T
+    | {
+        title?: T;
+        file?: T;
+        url?: T;
+        id?: T;
+      };
+  resources?:
+    | T
+    | {
+        title?: T;
+        url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -399,6 +491,17 @@ export interface Homepage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "author".
+ */
+export interface Author {
+  id: number;
+  start: string;
+  end: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "homepage_select".
  */
 export interface HomepageSelect<T extends boolean = true> {
@@ -410,6 +513,17 @@ export interface HomepageSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "author_select".
+ */
+export interface AuthorSelect<T extends boolean = true> {
+  start?: T;
+  end?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

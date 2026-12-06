@@ -34,27 +34,10 @@ export const Header: CollectionConfig = {
     {
       name: 'subtitle',
       type: 'text',
-      required: true,
     },
     {
       name: 'description',
       type: 'textarea',
-    },
-    {
-      name: 'author',
-      type: 'group',
-      fields: [
-        {
-          name: 'start',
-          type: 'text',
-          required: true,
-        },
-        {
-          name: 'end',
-          type: 'text',
-          required: true,
-        },
-      ],
     },
   ],
 }

@@ -8,13 +8,16 @@ The admin interface is available at `/admin` on the same origin as the website. 
 
 Copy the root `.env.example` to `cms/.env` and set a unique `PAYLOAD_SECRET`. The default SQLite database is `cms/db/cms.db`. Uploaded files are stored in `cms/media/`. Both locations require persistent storage and backups in production.
 
-The current collections are Users and Media. Disease content is still maintained in the frontend and is not yet connected to Payload.
+The current collections are Users, Media, Header, and Diseases. Diseases support a title and slug, an optional Header, a recommendations PDF, PowerPoint uploads or external presentation URLs, and resource links. Disease content is not yet connected to the frontend.
+
+Author is a global containing the `start` and `end` attribution fields used by the frontend header. Database schema changes are managed with migrations rather than interactive schema pushes. Run `pnpm --dir cms migrate` after pulling schema changes; the root development command does this automatically and production applies pending migrations at startup. Back up the SQLite database before running migrations.
 
 ## Commands
 
 From the repository root:
 
 - `pnpm build`: build the website and CMS.
+- `pnpm --dir cms migrate`: apply pending database migrations.
 - `pnpm typecheck`: check CMS TypeScript.
 - `pnpm --dir cms test:int`: run CMS integration tests.
 - `pnpm --dir cms test:e2e`: run end-to-end tests with a separately running CMS server.

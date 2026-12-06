@@ -9,7 +9,11 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Header } from './collections/Header'
+import { Diseases } from './collections/Diseases'
+import { DiseaseCategories } from './collections/DiseaseCategories'
 import { Homepage } from './globals/Homepage'
+import { Author } from './globals/Author'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -28,8 +32,8 @@ export default buildConfig({
     graphQL: '/admin/api/graphql',
     graphQLPlayground: '/admin/api/graphql-playground',
   },
-  collections: [Users, Media, Header],
-  globals: [Homepage],
+  collections: [Users, Media, Header, DiseaseCategories, Diseases],
+  globals: [Homepage, Author],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -39,6 +43,8 @@ export default buildConfig({
     client: {
       url: process.env.DATABASE_URL || '',
     },
+    prodMigrations: migrations,
+    push: process.env.NODE_ENV === 'test',
   }),
   sharp,
   plugins: [
