@@ -43,9 +43,7 @@ describe('API', () => {
 
     expect(category.slug).toBe(`genetic-disorders-${suffix}`)
     expect(
-      category.diseases?.map((disease) =>
-        typeof disease === 'number' ? disease : disease.id,
-      ),
+      category.diseases?.map((disease) => (typeof disease === 'number' ? disease : disease.id)),
     ).toEqual([firstDisease.id, secondDisease.id])
   })
 })

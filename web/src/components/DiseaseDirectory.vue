@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { diseaseGroups } from "../data/diseases";
+import type { DiseaseGroup } from "../data/diseases";
 import AppIcon from "./AppIcon.vue";
 
+const props = defineProps<{ groups: DiseaseGroup[] }>();
 const query = ref("");
 const openGroups = ref(new Set<number>());
 const shown = ref(4);
@@ -16,7 +17,7 @@ const observer =
 
 const matchingGroups = computed(() => {
   const term = query.value.trim().toLocaleLowerCase();
-  return diseaseGroups
+  return props.groups
     .map((group, originalIndex) => ({
       ...group,
       originalIndex,

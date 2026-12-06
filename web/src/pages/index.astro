@@ -2,12 +2,16 @@
 import DiseaseDirectory from '../components/DiseaseDirectory.vue';
 import HubHeader from '../components/HubHeader.astro';
 import HubLayout from '../layouts/HubLayout.astro';
+import { getDiseaseGroups } from '../lib/disease-categories';
 import { getHomepage } from '../lib/homepage';
 
-const homepage = await getHomepage();
+const [homepage, diseaseGroups] = await Promise.all([
+  getHomepage(),
+  getDiseaseGroups(),
+]);
 ---
 
 <HubLayout title={homepage.meta?.title ?? undefined} description={homepage.meta?.description ?? undefined}>
   <HubHeader header={homepage.header} />
-  <DiseaseDirectory client:load />
+  <DiseaseDirectory groups={diseaseGroups} client:load />
 </HubLayout>
