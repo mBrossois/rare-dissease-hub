@@ -1,5 +1,6 @@
 ---
 import AppIcon from './AppIcon.vue';
+import DiseaseQrCode from './DiseaseQrCode.vue';
 import { slides, type Disease } from '../data/diseases';
 import type { CmsDiseaseContent } from '../lib/diseases';
 
@@ -43,6 +44,12 @@ function fileMetadata(file?: Recommendations | Presentation) {
     formatFileSize(file?.filesize),
   ].filter(Boolean).join(' · ');
 }
+
+function presentationHref(presentation: Presentation) {
+  if (!presentation.fileUrl && !presentation.url) return undefined;
+  const params = new URLSearchParams({ id: presentation.id });
+  return `/${disease.slug}/presentation?${params}`;
+}
 ---
 
 <main class="detail-main">
@@ -57,7 +64,7 @@ function fileMetadata(file?: Recommendations | Presentation) {
             <small>{fileMetadata(recommendations)}</small>
           </div>
         </div>
-        <a class="button button--primary" href={recommendations.url} download>
+        <a class="button button--primary" href={recommendations.url} download target="_blank" rel="noopener noreferrer">
           <AppIcon name="download" size={17} /> Download PDF
         </a>
       </div>
@@ -73,12 +80,10 @@ function fileMetadata(file?: Recommendations | Presentation) {
             <small>{fileMetadata(presentation) || `${slides.length} slides`}</small>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap">
-            {presentation.url && (
+            {(fromCms ? presentationHref(presentation) : presentation.url) && (
               <a
                 class="button button--primary"
-                href={presentation.url}
-                target={fromCms ? '_blank' : undefined}
-                rel={fromCms ? 'noopener noreferrer' : undefined}
+                href={fromCms ? presentationHref(presentation) : presentation.url}
               >
                 Open &amp; present
               </a>
@@ -95,14 +100,15 @@ function fileMetadata(file?: Recommendations | Presentation) {
     <h2 id="resources-title" class="resource-section__heading">Resources</h2>
     <div class="resource-links">
       {resources.map((resource) => (
-        <a class="resource-link" href="#">
+        <a class="resource-link" href={resource.url}>
           <span>
-            <strong>{resource} – {disease.name}</strong>
-            <small>[Source name]</small>
+            <strong>{resource.title}</strong>
+            <small>{resource.url}</small>
           </span>
           <AppIcon name="external" size={18} />
         </a>
       ))}
     </div>
+    <DiseaseQrCode client:load pageUrl={Astro.url.href} />
   </section>
 </main>

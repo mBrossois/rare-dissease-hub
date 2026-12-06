@@ -27,9 +27,11 @@ const proxy = (request, response) => {
   );
 
   upstream.on("error", () => {
-    response.writeHead(502);
+    if (!response.headersSent) response.writeHead(502);
     response.end("The application is starting. Please try again shortly.");
   });
+  response.on("error", () => upstream.destroy());
+  request.on("error", () => upstream.destroy());
   request.pipe(upstream);
 };
 
@@ -61,8 +63,10 @@ server.on("upgrade", (request, socket, head) => {
     );
     if (upstreamHead.length) socket.write(upstreamHead);
     upstreamSocket.pipe(socket).pipe(upstreamSocket);
+    upstreamSocket.on("error", () => socket.destroy());
   });
   upstream.on("error", () => socket.destroy());
+  socket.on("error", () => upstream.destroy());
   upstream.end(head);
 });
 server.listen(port, hostname, () => {

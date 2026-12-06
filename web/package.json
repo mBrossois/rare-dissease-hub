@@ -14,7 +14,9 @@
   "dependencies": {
     "@astrojs/node": "^10.1.4",
     "@astrojs/vue": "^7.1.6",
+    "@vueuse/integrations": "^15.1.0",
     "astro": "^7.4.14",
+    "qrcode": "^1.5.4",
     "vue": "^3.5.47"
   }
 }

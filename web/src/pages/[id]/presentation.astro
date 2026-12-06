@@ -1,27 +1,42 @@
 ---
 import PresentationViewer from '../../components/PresentationViewer.vue';
 import HubLayout from '../../layouts/HubLayout.astro';
-import { diseaseGroups, type Disease } from '../../data/diseases';
+import { getDisease } from '../../lib/diseases';
 
-export const prerender = true;
+export const prerender = false;
 
-export function getStaticPaths() {
-  return diseaseGroups.flatMap((group) =>
-    group.diseases.map((disease) => ({
-      params: { id: disease.slug },
-      props: { disease },
-    })),
-  );
-}
+const slug = Astro.params.id!;
+const content = await getDisease(slug);
+if (!content) return Astro.redirect('/');
 
-interface Props {
-  disease: Disease;
-}
+const { disease } = content;
+const presentationId = Astro.url.searchParams.get('id');
+const selectedPresentation = content.presentations.find(
+  (presentation) => presentation.id === presentationId,
+);
+if (presentationId && !selectedPresentation) return Astro.redirect(`/${disease.slug}`);
 
-const { disease } = Astro.props;
-const presentation = Astro.url.searchParams.get('type') === 'case'
+const presentation = selectedPresentation?.title ?? (Astro.url.searchParams.get('type') === 'case'
   ? `Case discussion – ${disease.name}`
-  : `Overview of ${disease.name}`;
+  : `Overview of ${disease.name}`);
+const filename = selectedPresentation?.filename?.toLowerCase();
+const mimeType = selectedPresentation?.mimeType;
+const isPowerPoint = Boolean(selectedPresentation?.fileUrl) && (
+  filename?.endsWith('.ppt') || filename?.endsWith('.pptx') ||
+  mimeType === 'application/vnd.ms-powerpoint' ||
+  mimeType === 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+);
+const sourceUrl = isPowerPoint ? selectedPresentation?.fileUrl : selectedPresentation?.url;
+const hostname = sourceUrl ? new URL(sourceUrl).hostname : undefined;
+const isLocalFile = hostname === 'localhost' || hostname === '127.0.0.1';
+const embedUrl = isPowerPoint && sourceUrl && !isLocalFile
+  ? `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(sourceUrl)}&ui=en-US&rs=en-US`
+  : isPowerPoint ? undefined : sourceUrl;
+const embedError = isLocalFile
+  ? 'PowerPoint for the web requires a public HTTPS file URL. Set CMS_PUBLIC_URL to a publicly accessible CMS address.'
+  : isPowerPoint && !sourceUrl
+    ? 'This presentation does not have a PowerPoint file.'
+    : undefined;
 ---
 
 <HubLayout title={`${presentation} | Rare Disease Hub`}>
@@ -29,5 +44,8 @@ const presentation = Astro.url.searchParams.get('type') === 'case'
     client:load
     title={presentation}
     closeHref={`/${disease.slug}`}
+    embedUrl={embedUrl}
+    embedError={embedError}
+    downloadUrl={selectedPresentation?.fileUrl}
   />
 </HubLayout>

@@ -53,6 +53,26 @@ function mediaUrl(url: string, cmsUrl: string): string {
   return new URL(url, cmsUrl).href;
 }
 
+export function presentationUrl(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.hostname === "docs.google.com" &&
+      /^\/presentation\/d\/[^/]+\/(present|edit)\/?$/.test(parsed.pathname)
+    ) {
+      parsed.pathname = parsed.pathname.replace(
+        /\/(present|edit)\/?$/,
+        "/embed",
+      );
+      parsed.search = "";
+    }
+    return parsed.href;
+  } catch {
+    return url;
+  }
+}
+
 async function getGlobalAuthor(
   cmsUrl: string,
 ): Promise<HeaderContent["author"]> {
@@ -73,6 +93,7 @@ export async function getDisease(
   slug: string,
 ): Promise<CmsDiseaseContent | null> {
   const cmsUrl = import.meta.env.CMS_INTERNAL_URL || "http://127.0.0.1:3001";
+  const publicCmsUrl = import.meta.env.CMS_PUBLIC_URL || cmsUrl;
 
   try {
     const response = await fetch(
@@ -129,7 +150,7 @@ export async function getDisease(
         ? {
             ...disease.recommendations,
             url: disease.recommendations.url
-              ? mediaUrl(disease.recommendations.url, cmsUrl)
+              ? mediaUrl(disease.recommendations.url, publicCmsUrl)
               : undefined,
           }
         : undefined,
@@ -140,12 +161,12 @@ export async function getDisease(
         return {
           id: presentation.id ?? presentation.title ?? "",
           title: presentation.title || disease.title,
-          fileUrl: file?.url ? mediaUrl(file.url, cmsUrl) : undefined,
+          fileUrl: file?.url ? mediaUrl(file.url, publicCmsUrl) : undefined,
           filename: file?.filename ?? undefined,
           mimeType: file?.mimeType ?? undefined,
           filesize: file?.filesize ?? undefined,
           updatedAt: file?.updatedAt,
-          url: presentation.url ?? undefined,
+          url: presentationUrl(presentation.url),
         };
       }),
       resources: (disease.resources ?? []).map((resource) => ({

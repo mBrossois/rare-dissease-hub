@@ -3,7 +3,13 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { slides } from "../data/diseases";
 import AppIcon from "./AppIcon.vue";
 
-const props = defineProps<{ title: string; closeHref: string }>();
+const props = defineProps<{
+  title: string;
+  closeHref: string;
+  embedUrl?: string;
+  downloadUrl?: string;
+  embedError?: string;
+}>();
 const slide = ref(0);
 const presenting = ref(false);
 const closeButton = ref<HTMLAnchorElement | null>(null);
@@ -34,6 +40,7 @@ async function togglePresentation() {
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") window.location.href = props.closeHref;
+  if (props.embedUrl) return;
   if (event.key === "ArrowLeft") previous();
   if (event.key === "ArrowRight") next();
 }
@@ -65,12 +72,27 @@ onBeforeUnmount(() => {
         <AppIcon name="close" />
       </a>
       <span class="viewer__title">{{ title }}</span>
-      <a class="button button--mint viewer__download" href="#" @click.prevent
+      <a
+        v-if="downloadUrl"
+        class="button button--mint viewer__download"
+        :href="downloadUrl"
+        download
         ><AppIcon name="download" :size="17" /> Download</a
       >
     </div>
-    <div class="viewer__stage">
-      <div class="slide">
+    <div class="viewer__stage" :class="{ 'viewer__stage--embed': embedUrl }">
+      <div v-if="embedError" class="viewer__error" role="alert">
+        <h2>Presentation unavailable</h2>
+        <p>{{ embedError }}</p>
+      </div>
+      <iframe
+        v-else-if="embedUrl"
+        class="viewer__embed"
+        :src="embedUrl"
+        :title="title"
+        allowfullscreen
+      ></iframe>
+      <div v-else class="slide">
         <span class="eyebrow">{{ title }}</span>
         <span class="slide__number"
           >{{ String(slide + 1).padStart(2, "0") }} /
@@ -83,6 +105,7 @@ onBeforeUnmount(() => {
     </div>
     <div class="viewer__controls">
       <button
+        v-if="!embedUrl"
         class="button button--soft"
         :disabled="slide === 0"
         @click="previous"
@@ -95,6 +118,7 @@ onBeforeUnmount(() => {
         }}
       </button>
       <button
+        v-if="!embedUrl"
         class="button button--soft"
         :disabled="slide === slides.length - 1"
         @click="next"
