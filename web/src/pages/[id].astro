@@ -3,32 +3,32 @@ import DiseaseDetail from '../components/DiseaseDetail.astro';
 import HubHeader from '../components/HubHeader.astro';
 import AppIcon from '../components/AppIcon.vue';
 import HubLayout from '../layouts/HubLayout.astro';
-import { diseaseGroups, type Disease } from '../data/diseases';
+import { getDisease } from '../lib/diseases';
+import { getGlobalAuthor } from '../lib/homepage';
 
-export const prerender = true;
+const content = await getDisease(Astro.params.id!);
+if (!content) return Astro.redirect('/');
 
-export function getStaticPaths() {
-  return diseaseGroups.flatMap((group) =>
-    group.diseases.map((disease) => ({
-      params: { id: disease.slug },
-      props: { disease },
-    })),
-  );
-}
-
-interface Props {
-  disease: Disease;
-}
-
-const { disease } = Astro.props;
+const { disease } = content;
+const header = content.header ?? {
+  titleItems: [{ title: disease.name }],
+  subtitle: disease.group,
+  author: await getGlobalAuthor(),
+};
 ---
 
 <HubLayout title={`${disease.name} | Rare Disease Hub`}>
-  <HubHeader />
+  <HubHeader header={header} />
   <div class="detail-back">
     <a class="back-button" href="/">
       <AppIcon name="arrow-left" size={18} /> All diseases
     </a>
   </div>
-  <DiseaseDetail disease={disease} />
+  <DiseaseDetail
+    disease={disease}
+    recommendations={content.recommendations}
+    presentations={content.presentations}
+    resources={content.resources}
+    fromCms={content.header !== undefined}
+  />
 </HubLayout>

@@ -20,13 +20,15 @@ const { header } = Astro.props;
         <h1>
           {header.titleItems.map((item, index) => (
             <>
-              {index > 0 && <span> &amp; </span>}
+              {index > 0 && ' '}
               {item.title}
             </>
           ))}
         </h1>
         {header.description && <p class="hero__description">{header.description}</p>}
-        <p class="hero__author"><span>{header.author.start}</span> {header.author.end}</p>
+        {(header.author.start || header.author.end) && (
+          <p class="hero__author" style={!header.description ? 'margin-top: 4rem' : undefined}><span>{header.author.start}</span> {header.author.end}</p>
+        )}
       </div>
     </div>
     <div class="hero__orb hero__orb--one" aria-hidden="true"></div>

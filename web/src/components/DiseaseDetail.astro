@@ -1,17 +1,48 @@
 ---
 import AppIcon from './AppIcon.vue';
 import { slides, type Disease } from '../data/diseases';
+import type { CmsDiseaseContent } from '../lib/diseases';
+
+type Recommendations = NonNullable<CmsDiseaseContent['recommendations']>;
+type Presentation = CmsDiseaseContent['presentations'][number];
+type Resource = CmsDiseaseContent['resources'][number];
 
 interface Props {
   disease: Disease;
+  recommendations?: Recommendations;
+  presentations?: Presentation[];
+  resources?: Resource[];
+  fromCms?: boolean;
 }
 
-const { disease } = Astro.props;
-const presentations = [
-  { title: `Overview of ${disease.name}`, type: 'overview' },
-  { title: `Case discussion – ${disease.name}`, type: 'case' },
+const { disease, recommendations, fromCms = false } = Astro.props;
+const presentations: Presentation[] = Astro.props.presentations ?? [
+  { id: 'overview', title: `Overview of ${disease.name}`, url: `/${disease.slug}/presentation?type=overview` },
+  { id: 'case', title: `Case discussion – ${disease.name}`, url: `/${disease.slug}/presentation?type=case` },
 ];
-const resources = ['Reference centre', 'Patient association', 'Latest guidelines'];
+const resources: Resource[] = Astro.props.resources ?? [
+  { id: 'centre', title: `Reference centre – ${disease.name}`, url: '#' },
+  { id: 'association', title: `Patient association – ${disease.name}`, url: '#' },
+  { id: 'guidelines', title: `Latest guidelines – ${disease.name}`, url: '#' },
+];
+
+function formatDate(value?: string) {
+  if (!value) return undefined;
+  return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value));
+}
+
+function formatFileSize(bytes?: number | null) {
+  if (bytes == null) return undefined;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function fileMetadata(file?: Recommendations | Presentation) {
+  return [
+    formatDate(file?.updatedAt) && `Updated ${formatDate(file?.updatedAt)}`,
+    file?.mimeType === 'application/pdf' ? 'PDF' : undefined,
+    formatFileSize(file?.filesize),
+  ].filter(Boolean).join(' · ');
+}
 ---
 
 <main class="detail-main">
@@ -21,13 +52,15 @@ const resources = ['Reference centre', 'Patient association', 'Latest guidelines
       <div class="document">
         <div class="document__icon"><AppIcon name="file" size={25} /></div>
         <div class="document__title">
-          <strong>Recommendations – {disease.name}</strong>
-          <small>Updated [date] · PDF · [file size]</small>
+          <strong>{recommendations?.filename ?? `Recommendations – ${disease.name}`}</strong>
+          <small>{fileMetadata(recommendations)}</small>
         </div>
       </div>
-      <a class="button button--primary" href="#">
-        <AppIcon name="download" size={17} /> Download PDF
-      </a>
+      {recommendations?.url && (
+        <a class="button button--primary" href={recommendations.url} download>
+          <AppIcon name="download" size={17} /> Download PDF
+        </a>
+      )}
     </div>
   </section>
   <section class="resource-section" aria-labelledby="presentations-title">
@@ -37,16 +70,22 @@ const resources = ['Reference centre', 'Patient association', 'Latest guidelines
         <div class="resource-card presentation-card">
           <div class="document__title">
             <strong>{presentation.title}</strong>
-            <small>[Event / congress] · [date] · {slides.length} slides</small>
+            <small>{fileMetadata(presentation) || `${slides.length} slides`}</small>
           </div>
           <div style="display: flex; gap: 10px; flex-wrap: wrap">
-            <a
-              class="button button--primary"
-              href={`/${disease.slug}/presentation?type=${presentation.type}`}
-            >
-              Open &amp; present
-            </a>
-            <a class="button button--mint" href="#">Download</a>
+            {presentation.url && (
+              <a
+                class="button button--primary"
+                href={presentation.url}
+                target={fromCms ? '_blank' : undefined}
+                rel={fromCms ? 'noopener noreferrer' : undefined}
+              >
+                Open &amp; present
+              </a>
+            )}
+            {presentation.fileUrl && (
+              <a class="button button--mint" href={presentation.fileUrl} download>Download</a>
+            )}
           </div>
         </div>
       ))}

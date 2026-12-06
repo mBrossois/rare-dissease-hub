@@ -33,19 +33,31 @@ const fallbackHomepage: HomepageContent = {
   },
 };
 
+export async function getGlobalAuthor(): Promise<HeaderContent["author"]> {
+  const cmsUrl = import.meta.env.CMS_INTERNAL_URL || "http://127.0.0.1:3001";
+  const response = await fetch(
+    `${cmsUrl}/admin/api/globals/author?draft=false`,
+    {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(`Author request failed with status ${response.status}`);
+  }
+  return response.json();
+}
+
 export async function getHomepage(): Promise<HomepageContent> {
   const cmsUrl = import.meta.env.CMS_INTERNAL_URL || "http://127.0.0.1:3001";
 
   try {
-    const [homepageResponse, authorResponse] = await Promise.all([
+    const [homepageResponse, author] = await Promise.all([
       fetch(`${cmsUrl}/admin/api/globals/homepage?depth=1&draft=false`, {
         headers: { Accept: "application/json" },
         signal: AbortSignal.timeout(5000),
       }),
-      fetch(`${cmsUrl}/admin/api/globals/author?draft=false`, {
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(5000),
-      }),
+      getGlobalAuthor(),
     ]);
 
     if (!homepageResponse.ok) {
@@ -54,14 +66,7 @@ export async function getHomepage(): Promise<HomepageContent> {
       );
     }
 
-    if (!authorResponse.ok) {
-      throw new Error(
-        `Author request failed with status ${authorResponse.status}`,
-      );
-    }
-
     const homepage: HomepageContent = await homepageResponse.json();
-    const author: HeaderContent["author"] = await authorResponse.json();
 
     if (!homepage.header || Array.isArray(homepage.header)) {
       throw new Error("Homepage does not contain a populated Header");
