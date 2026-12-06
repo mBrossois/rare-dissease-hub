@@ -48,20 +48,20 @@ function fileMetadata(file?: Recommendations | Presentation) {
 <main class="detail-main">
   <section class="resource-section" aria-labelledby="recommendations-title">
     <h2 id="recommendations-title" class="resource-section__heading">Recommendations</h2>
-    <div class="resource-card recommendation-card">
-      <div class="document">
-        <div class="document__icon"><AppIcon name="file" size={25} /></div>
-        <div class="document__title">
-          <strong>{recommendations?.filename ?? `Recommendations – ${disease.name}`}</strong>
-          <small>{fileMetadata(recommendations)}</small>
+    {recommendations?.url && (
+      <div class="resource-card recommendation-card">
+        <div class="document">
+          <div class="document__icon"><AppIcon name="file" size={25} /></div>
+          <div class="document__title">
+            <strong>{recommendations.filename ?? `Recommendations – ${disease.name}`}</strong>
+            <small>{fileMetadata(recommendations)}</small>
+          </div>
         </div>
-      </div>
-      {recommendations?.url && (
         <a class="button button--primary" href={recommendations.url} download>
           <AppIcon name="download" size={17} /> Download PDF
         </a>
-      )}
-    </div>
+      </div>
+    )}
   </section>
   <section class="resource-section" aria-labelledby="presentations-title">
     <h2 id="presentations-title" class="resource-section__heading">Presentations</h2>
