@@ -71,26 +71,17 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 11px;
+  color: inherit;
   font-family: "Manrope", sans-serif;
   font-weight: 700;
   font-size: 14px;
   letter-spacing: -0.01em;
+  text-decoration: none;
 }
-.brand__mark {
-  display: grid;
-  grid-template-columns: 8px 8px;
-  gap: 3px;
-  transform: rotate(-10deg);
-}
-.brand__mark span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--mint);
-}
-.brand__mark span:nth-child(2),
-.brand__mark span:nth-child(3) {
-  opacity: 0.45;
+.brand__logo {
+  display: block;
+  width: 40px;
+  height: 40px;
 }
 .hero__content {
   max-width: 580px;

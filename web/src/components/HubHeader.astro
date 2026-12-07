@@ -11,10 +11,10 @@ const { header } = Astro.props;
 {header && (
   <header class="hero">
     <div class="hero__inner">
-      <div class="brand">
-        <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <a class="brand" href="/" aria-label="Rare Disease Hub home">
+        <img class="brand__logo" src="/rare-disease-hub-icon.svg" alt="" width="40" height="40" />
         <span>Rare Disease Hub</span>
-      </div>
+      </a>
       <div class="hero__content">
         <p class="eyebrow">{header.subtitle}</p>
         <h1>
