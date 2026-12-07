@@ -109,6 +109,9 @@ function presentationHref(presentation: Presentation) {
         </a>
       ))}
     </div>
-    <DiseaseQrCode client:load pageUrl={Astro.url.href} />
+    <DiseaseQrCode
+    client:load
+    pageUrl={new URL(Astro.url.pathname, process.env.CMS_PUBLIC_URL).href}
+    />
   </section>
 </main>
